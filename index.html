@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATEKEEPER OF IRONKEEP — Castle Gate &amp; Punishment (GSAP • Swiper • Three.js • Lenis)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23160f1d'/%3E%3Crect x='2' y='2' width='28' height='28' fill='%237f1d1d' stroke='%23f5b82e' stroke-width='2'/%3E%3Crect x='7' y='9' width='18' height='15' fill='%23f5e6c4' stroke='%23160f1d' stroke-width='2'/%3E%3Crect x='10' y='12' width='12' height='2' fill='%2378350f'/%3E%3Crect x='10' y='16' width='8' height='2' fill='%2378350f'/%3E%3Ccircle cx='21' cy='19' r='3.5' fill='%23dc2626' stroke='%23f5b82e' stroke-width='1'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ==================== 1. CASTLE GATE GAME ==================== -->
+  <section id="gatehouse-stage" class="gatehouse-stage">
+    <div id="game-shell">
+      <!-- Subtle Pixel Overlay -->
+      <div class="pixel-overlay" aria-hidden="true"></div>
+
+      <!-- Top Status Bar -->
+      <header id="hud" class="hud hidden">
+        <div class="hud-group">
+          <div class="hud-pill day-pill">
+            <span class="pill-label">DAY</span>
+            <strong id="hud-day">DAY 1 / 3</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="pill-label">YEAR</span>
+            <strong class="gold">1347</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="pill-label">VISITOR</span>
+            <strong id="hud-queue">1 / 6</strong>
+          </div>
+        </div>
+
+        <div class="hud-group meters">
+          <div class="meter-box">
+            <div class="meter-head">
+              <span>CASTLE SAFETY</span>
+              <strong id="hud-security-text">100%</strong>
+            </div>
+            <div class="meter-track"><div id="hud-security-fill" class="meter-fill sec-fill"></div></div>
+          </div>
+
+          <div class="meter-box">
+            <div class="meter-head">
+              <span>TIME LEFT</span>
+              <strong id="hud-timer-text" class="sky">65s</strong>
+            </div>
+            <div class="meter-track"><div id="hud-timer-fill" class="meter-fill time-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-group right-group">
+          <div class="hud-pill">
+            <span class="pill-label">GOLD</span>
+            <strong id="hud-gold" class="gold">100g</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="pill-label">STREAK</span>
+            <strong id="hud-streak" class="emerald">x0</strong>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-mixer" class="icon-btn" type="button" title="Sound Mixer (Music / SFX)" aria-label="Sound Mixer">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style="display:block;margin:auto;shape-rendering:crispEdges">
+                <rect x="2" y="2" width="2" height="12" fill="#cbd5e1" />
+                <rect x="1" y="4" width="4" height="3" fill="#f5b82e" />
+                <rect x="7" y="2" width="2" height="12" fill="#cbd5e1" />
+                <rect x="6" y="9" width="4" height="3" fill="#f5b82e" />
+                <rect x="12" y="2" width="2" height="12" fill="#cbd5e1" />
+                <rect x="11" y="5" width="4" height="3" fill="#f5b82e" />
+              </svg>
+            </button>
+            <button id="btn-mute" class="icon-btn" type="button" title="Mute Sound (M)">🔊</button>
+            <button id="btn-fullscreen" class="icon-btn" type="button" title="Fullscreen (F)">⛶</button>
+            <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / ESC)">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Compact Sound Mixer Popover -->
+      <div id="audio-mixer" class="audio-mixer hidden" aria-label="Sound Volume Controls">
+        <div class="mixer-head">
+          <span>SOUND MIXER</span>
+          <button id="btn-close-mixer" class="mixer-close" type="button" title="Close">✕</button>
+        </div>
+        <label class="mixer-row">
+          <span>MUSIC</span>
+          <input id="vol-bgm" type="range" min="0" max="100" value="70" />
+          <strong id="vol-bgm-val">70%</strong>
+        </label>
+        <label class="mixer-row">
+          <span>SFX</span>
+          <input id="vol-sfx" type="range" min="0" max="100" value="85" />
+          <strong id="vol-sfx-val">85%</strong>
+        </label>
+      </div>
+
+      <!-- Main Gameplay Workspace (3 Columns) -->
+      <main id="booth-workspace" class="booth-workspace hidden">
+        <!-- LEFT COLUMN: Castle Gate Window + Visitor + Speech -->
+        <section class="booth-window-col">
+          <div class="window-frame">
+            <img id="gate-bg-img" src="assets/bg-castle-gate.jpg" alt="Ironkeep Castle Gate" class="gate-bg-img" />
+            <div class="window-vignette"></div>
+
+            <!-- Animated Iron Gate Bars -->
+            <div id="portcullis" class="portcullis" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <!-- Visitor Portrait -->
+            <div id="visitor-stage" class="visitor-stage">
+              <div id="visitor-portrait" class="visitor-portrait"></div>
+            </div>
+
+            <!-- Simple Visual Hint -->
+            <div id="visual-badge" class="visual-badge">NEXT VISITOR COMING...</div>
+          </div>
+
+          <!-- Speech Box + Ask Question Button -->
+          <div class="dialogue-panel">
+            <div class="dialogue-header">
+              <span id="visitor-speaker" class="speaker-tag">GATE WINDOW</span>
+              <button id="btn-interrogate" class="tool-btn" type="button" title="Ask the visitor a question (I)">💬 ASK [I]</button>
+            </div>
+            <p id="dialogue-text" class="dialogue-text">Wait for the next visitor to arrive at the castle gate.</p>
+          </div>
+        </section>
+
+        <!-- CENTER COLUMN: Desk + Travel Pass + 3 Buttons -->
+        <section class="booth-desk-col">
+          <div class="desk-surface">
+            <div class="desk-top-bar">
+              <span class="desk-label">GATE CHECK DESK</span>
+              <button id="btn-inspect-seal" class="tool-btn gold-tool" type="button" title="Check if the wax seal is real or fake (L)">🔍 CHECK SEAL [L]</button>
+            </div>
+
+            <!-- Castle Travel Pass -->
+            <article id="pass-card" class="pass-card">
+              <div class="pass-border">
+                <div class="pass-header">
+                  <span class="pass-crest">👑</span>
+                  <div>
+                    <div class="pass-kingdom">IRONKEEP CASTLE</div>
+                    <div class="pass-subtitle">OFFICIAL ENTRY PASS</div>
+                  </div>
+                  <span id="pass-serial" class="pass-serial">#IK-1347</span>
+                </div>
+
+                <div class="pass-fields">
+                  <div class="pass-row"><span>NAME</span><strong id="pass-name">—</strong></div>
+                  <div class="pass-row"><span>FROM</span><strong id="pass-origin">—</strong></div>
+                  <div class="pass-row"><span>JOB</span><strong id="pass-role">—</strong></div>
+                  <div class="pass-row"><span>VALID UNTIL</span><strong id="pass-expiry">—</strong></div>
+                  <div class="pass-row"><span>CARRYING</span><strong id="pass-cargo">—</strong></div>
+                </div>
+
+                <div class="pass-footer">
+                  <div id="seal-box" class="seal-box" title="Click or press L to check the seal">
+                    <div id="seal-emblem" class="seal-emblem">👑</div>
+                    <div class="seal-info">
+                      <span class="seal-kicker">WAX SEAL</span>
+                      <strong id="seal-label">GOLD CROWN SEAL</strong>
+                      <small id="seal-loupe-result" class="loupe-hint">Click [L] to check seal</small>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Stamp Overlay (GSAP) -->
+                <div id="ink-stamp" class="ink-stamp hidden">APPROVED</div>
+              </div>
+            </article>
+
+            <!-- Feedback Banner -->
+            <div id="verdict-banner" class="verdict-banner hidden"></div>
+
+            <!-- 3 Decision Buttons -->
+            <div class="stamp-bar">
+              <button id="btn-approve" class="stamp-btn approve" type="button" title="Let them in (A)">
+                <span class="stamp-icon">✓</span>
+                <span>APPROVE</span>
+                <kbd>A</kbd>
+              </button>
+              <button id="btn-deny" class="stamp-btn deny" type="button" title="Send them away (D)">
+                <span class="stamp-icon">✕</span>
+                <span>DENY</span>
+                <kbd>D</kbd>
+              </button>
+              <button id="btn-dungeon" class="stamp-btn dungeon" type="button" title="Arrest criminal or spy (S)">
+                <span class="stamp-icon">⛓</span>
+                <span>DUNGEON</span>
+                <kbd>S</kbd>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Daily Rules from the Throne Hall -->
+        <aside class="booth-edict-col">
+          <div class="edict-board">
+            <div class="edict-pin" aria-hidden="true"></div>
+            <div class="lord-mini-head">
+              <img src="assets/boss-meo-head.png" alt="Muhammet Emre Özkan" />
+              <div>
+                <div class="edict-kicker">FROM THE THRONE HALL</div>
+                <div class="lord-mini-name">MUHAMMET EMRE ÖZKAN</div>
+              </div>
+            </div>
+            <h3 id="edict-title">DAY 1 RULES</h3>
+            <ul id="edict-list" class="edict-list"></ul>
+
+            <div class="edict-legend">
+              <div class="legend-title">QUICK GUIDE</div>
+              <p><strong>✓ APPROVE:</strong> Everything is OK.</p>
+              <p><strong>✕ DENY:</strong> Old pass, Shadowmire, or Green Seal (Day 3).</p>
+              <p><strong>⛓ DUNGEON:</strong> Fake seal, illegal item, or fake disguise! (+35g)</p>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Live Badge Toast (GSAP) -->
+      <div id="achievement-toast" class="hidden" aria-live="polite">
+        <div class="ach-icon">★</div>
+        <div class="ach-body">
+          <div class="ach-kicker">BADGE UNLOCKED</div>
+          <div id="ach-title" class="ach-title">EAGLE EYE</div>
+          <div id="ach-desc" class="ach-desc">Found a fake seal with the check tool!</div>
+        </div>
+      </div>
+
+      <!-- ==================== OVERLAYS ==================== -->
+      <!-- 1) Start Menu -->
+      <section id="screen-start" class="overlay-screen">
+        <img src="assets/bg-castle-gate.jpg" alt="" class="screen-bg-art" aria-hidden="true" />
+        <div class="panel hero-panel">
+          <h1 class="pixel-title gsap-hero-item">GATEKEEPER OF <span>IRONKEEP</span></h1>
+          <p class="subtitle gsap-hero-item">
+            You are the castle gate guard in the year <strong>1347</strong>!
+            Check <strong>18 visitors</strong> across 3 tense days under strict timers — zero hints!
+            Be careful: if Castle Safety hits <strong>0%</strong>, you are thrown into <strong>PUNISHMENT</strong>!
+          </p>
+
+          <div class="menu-buttons gsap-hero-item">
+            <button id="btn-play" class="pixel-btn primary">⚔ START GAME</button>
+            <button id="btn-demo-dungeon-start" class="pixel-btn danger">💀 PUNISHMENT</button>
+            <button id="btn-explore-codex" class="pixel-btn accent">↓ VISITOR DECK &amp; GUIDE</button>
+            <button id="btn-controls" class="pixel-btn secondary">⌨ HOW TO PLAY</button>
+          </div>
+
+          <div class="highscore-strip gsap-hero-item">
+            <span>BEST GOLD: <strong id="start-highscore">0g</strong></span>
+            <span>•</span>
+            <span>BEST SCORE: <strong id="start-bestacc">0%</strong></span>
+            <span>•</span>
+            <span>SOUND: <strong id="start-audio-state">ON</strong></span>
+            <button id="btn-fullscreen-start" class="strip-mini-btn" type="button" title="Toggle Fullscreen (F)">⛶ FULLSCREEN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2) How to Play Screen -->
+      <section id="screen-controls" class="overlay-screen hidden">
+        <div class="panel controls-panel">
+          <div class="controls-header">
+            <h2>HOW TO PLAY</h2>
+            <button id="btn-close-controls" class="pixel-btn secondary btn-close-controls" type="button">✕ BACK</button>
+          </div>
+          <div class="controls-grid">
+            <div class="control-item"><kbd>A</kbd><span><strong>APPROVE</strong> — Let good visitors inside (+20g)</span></div>
+            <div class="control-item"><kbd>D</kbd><span><strong>DENY</strong> — Turn away expired passes or banned places</span></div>
+            <div class="control-item"><kbd>S</kbd><span><strong>DUNGEON</strong> — Arrest liars, smugglers &amp; fake seals (+35g)</span></div>
+            <div class="control-item"><kbd>L</kbd><span><strong>CHECK SEAL</strong> — Test if the wax seal is real or FAKE</span></div>
+            <div class="control-item"><kbd>I</kbd><span><strong>ASK</strong> — Question the visitor to catch lies</span></div>
+            <div class="control-item"><kbd>W A S D</kbd><span><strong>PUNISHMENT</strong> — Escape the 3D Horror Maze if Safety hits 0% (SHIFT = Sprint)</span></div>
+            <div class="control-item"><kbd>F</kbd> / <kbd>P</kbd> / <kbd>M</kbd><span>Fullscreen / Pause &amp; Volume / Mute</span></div>
+          </div>
+          <div class="tips-box">
+            <p>🔍 <strong>TIP 1:</strong> Always click <strong>CHECK SEAL [L]</strong> — fake seals look normal until you check them!</p>
+            <p>⚖ <strong>TIP 2:</strong> Use <strong>DENY</strong> for innocent mistakes (old pass). Save <strong>DUNGEON</strong> for real criminals, fake seals, and disguises!</p>
+          </div>
+          <button id="btn-back-start" class="pixel-btn primary" type="button">← BACK TO MENU</button>
+        </div>
+      </section>
+
+      <!-- 2b) Punishment Preview Warning Modal (when opened directly from Menu/Guide) -->
+      <section id="screen-punishment-warn" class="overlay-screen hidden">
+        <img src="assets/bg-throne-hall.jpg" alt="" class="screen-bg-art" aria-hidden="true" />
+        <div class="panel compact-panel danger-panel">
+          <div class="campus-kicker danger-text">3D HORROR MODE // NOTICE</div>
+          <h2>PUNISHMENT PREVIEW</h2>
+          <p class="subtitle">
+            This 3D horror mode normally starts <strong>only if you fail your gate duty</strong> (when Castle Safety drops to <strong>0%</strong>).
+            However, if you want to try it early, you can enter right now!
+          </p>
+          <div class="menu-buttons">
+            <button id="btn-confirm-punishment" class="pixel-btn danger" type="button">💀 ENTER PUNISHMENT</button>
+            <button id="btn-cancel-punishment" class="pixel-btn secondary" type="button">← BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3) Pause Screen -->
+      <section id="screen-pause" class="overlay-screen hidden">
+        <div class="panel compact-panel">
+          <h2>GAME PAUSED</h2>
+          <div class="pause-mixer">
+            <label class="mixer-row">
+              <span>MUSIC</span>
+              <input id="pause-vol-bgm" type="range" min="0" max="100" value="70" />
+              <strong id="pause-vol-bgm-val">70%</strong>
+            </label>
+            <label class="mixer-row">
+              <span>SFX</span>
+              <input id="pause-vol-sfx" type="range" min="0" max="100" value="85" />
+              <strong id="pause-vol-sfx-val">85%</strong>
+            </label>
+          </div>
+          <div class="menu-buttons vertical">
+            <button id="btn-resume" class="pixel-btn primary">▶ RESUME</button>
+            <button id="btn-restart-pause" class="pixel-btn secondary">↻ RESTART GAME</button>
+            <button id="btn-menu-pause" class="pixel-btn danger">⏏ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4) End-of-Day Summary Screen (Throne Hall Report) -->
+      <section id="screen-dayend" class="overlay-screen hidden">
+        <img src="assets/bg-throne-hall.jpg" alt="" class="screen-bg-art" aria-hidden="true" />
+        <div class="panel summary-panel">
+          <div id="dayend-kicker" class="campus-kicker">DAY 1 FINISHED • THRONE HALL REPORT</div>
+          <h2 id="dayend-title">DAY 1 COMPLETE!</h2>
+          <div class="lord-quote-card">
+            <img src="assets/boss-meo-head.png" alt="Muhammet Emre Özkan" />
+            <div>
+              <strong>MUHAMMET EMRE ÖZKAN</strong>
+              <p id="dayend-lord-quote">Good work at the gate! Stay sharp tomorrow.</p>
+            </div>
+          </div>
+          <div class="result-stats">
+            <div><span>CORRECT</span><strong id="dayend-correct">0 / 5</strong></div>
+            <div><span>GOLD EARNED</span><strong id="dayend-gold">+0g</strong></div>
+            <div><span>SAFETY</span><strong id="dayend-sec">100%</strong></div>
+          </div>
+          <div id="dayend-next-rule" class="next-rule-box"></div>
+          <div class="menu-buttons">
+            <button id="btn-next-day" class="pixel-btn primary">▶ START NEXT DAY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5) Sentenced to PUNISHMENT Screen (Safety Hit 0%) -->
+      <section id="screen-gameover" class="overlay-screen hidden">
+        <img src="assets/bg-throne-hall.jpg" alt="" class="screen-bg-art" aria-hidden="true" />
+        <div class="panel summary-panel danger-panel">
+          <div class="campus-kicker danger-text">CASTLE SAFETY HIT 0% // SENTENCED</div>
+          <h2>PUNISHMENT!</h2>
+          <div class="lord-quote-card danger-quote">
+            <img src="assets/boss-meo-head.png" alt="Muhammet Emre Özkan" />
+            <div>
+              <strong>MUHAMMET EMRE ÖZKAN</strong>
+              <p>Too many spies got into Ironkeep! Guards — throw this gatekeeper into PUNISHMENT!</p>
+            </div>
+          </div>
+          <p class="subtitle compact-sub">Find <strong>3 Golden Keys</strong> in the dark 3D labyrinth and escape through the Gothic Exit Gate before he catches you — survive to earn a second chance!</p>
+          <div class="result-stats">
+            <div><span>DAY</span><strong id="go-day">DAY 1</strong></div>
+            <div><span>GOLD</span><strong id="go-gold">0g</strong></div>
+            <div><span>ACCURACY</span><strong id="go-acc">0%</strong></div>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-enter-dungeon" class="pixel-btn danger">💀 ENTER PUNISHMENT</button>
+            <button id="btn-retry" class="pixel-btn primary">↻ RESTART GATE GAME</button>
+            <button id="btn-menu-go" class="pixel-btn secondary">⏏ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6) Victory Screen (+ Swiper & PNG Certificate!) -->
+      <section id="screen-victory" class="overlay-screen hidden">
+        <img src="assets/bg-throne-hall.jpg" alt="" class="screen-bg-art" aria-hidden="true" />
+        <div class="panel victory-report-panel victory-panel">
+          <div class="campus-kicker victory-text">ALL 3 DAYS FINISHED // THRONE HALL CEREMONY</div>
+          <h2 id="win-headline">IRONKEEP IS SAFE!</h2>
+          <div class="lord-quote-card compact-lord">
+            <img src="assets/boss-meo-head.png" alt="Muhammet Emre Özkan" />
+            <div>
+              <strong>MUHAMMET EMRE ÖZKAN</strong>
+              <p id="win-lord-quote">Ironkeep Castle is safe thanks to you! Here is your official certificate.</p>
+            </div>
+          </div>
+
+          <div class="victory-grid">
+            <div class="victory-left">
+              <div class="result-stats compact-stats">
+                <div><span>RANK</span><strong id="win-rank">MASTER GUARD</strong></div>
+                <div><span>ACCURACY</span><strong id="win-acc">100%</strong></div>
+                <div><span>GOLD</span><strong id="win-gold">0g</strong></div>
+                <div><span>SPIES CAUGHT</span><strong id="win-spies">0</strong></div>
+              </div>
+
+              <div class="diploma-badges-wrap">
+                <div class="mini-label">EARNED BADGES:</div>
+                <div id="win-badges" class="win-badges"></div>
+              </div>
+
+              <div class="diploma-export-row">
+                <input id="warden-name-input" type="text" maxlength="24" value="IRONKEEP GUARD" placeholder="Enter Your Name..." aria-label="Your Name for Certificate" />
+                <button id="btn-download-cert" class="pixel-btn accent" type="button">⬇ SAVE CERTIFICATE (PNG)</button>
+              </div>
+            </div>
+
+            <div class="victory-chart-box">
+              <div class="chart-box-head">
+                <span>SWIPER // PROCESSED VISITORS</span>
+                <div class="victory-verdict-pills" id="victory-verdict-pills"></div>
+              </div>
+              <div class="victory-swiper-wrap">
+                <div id="victory-swiper" class="swiper victory-swiper">
+                  <div id="victory-swiper-wrapper" class="swiper-wrapper"></div>
+                </div>
+                <button id="win-swiper-prev" class="swiper-mini-nav prev" type="button" aria-label="Previous">◀</button>
+                <button id="win-swiper-next" class="swiper-mini-nav next" type="button" aria-label="Next">▶</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-play-again" class="pixel-btn primary">⚔ PLAY AGAIN (RANDOM ORDER)</button>
+            <button id="btn-menu-win" class="pixel-btn secondary">⏏ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7) THREE.JS 3D HORROR MODE: PUNISHMENT -->
+      <section id="screen-dungeon3d" class="dungeon3d-screen hidden">
+        <canvas id="dungeon-canvas" class="dungeon-canvas"></canvas>
+        <div id="dungeon-danger-vignette" class="dungeon-danger-vignette" aria-hidden="true"></div>
+
+        <!-- Punishment Horror HUD -->
+        <div class="d3d-hud">
+          <div class="d3d-pill punishment-tag">
+            <span>MODE</span>
+            <strong>PUNISHMENT</strong>
+          </div>
+          <div class="d3d-pill gold-pill">
+            <span>KEYS</span>
+            <strong id="d3d-keys">0 / 3</strong>
+          </div>
+          <div class="d3d-pill danger-pill">
+            <span>WARDEN NEARBY</span>
+            <strong id="d3d-danger">FAR</strong>
+          </div>
+          <div class="d3d-pill time-pill" id="d3d-time-pill">
+            <span>TIME</span>
+            <strong id="d3d-time">00:00</strong>
+          </div>
+          <div class="d3d-stamina">
+            <span>SPRINT [SHIFT]</span>
+            <div class="d3d-stamina-track"><div id="d3d-stamina-fill" class="d3d-stamina-fill"></div></div>
+          </div>
+          <button id="btn-exit-dungeon" class="pixel-btn secondary mini-btn" type="button">⏏ EXIT</button>
+        </div>
+
+        <!-- Objective & Controls Footer -->
+        <div id="d3d-objective" class="d3d-objective">FIND 3 GOLDEN KEYS AND REACH THE GREEN EXIT GATE!</div>
+        <div class="d3d-controls-bar">
+          <span><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> Move</span>
+          <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Turn (or Drag Mouse)</span>
+          <span><kbd>SHIFT</kbd> Sprint</span>
+        </div>
+
+        <!-- Phase 1: Full-Screen Nightmare Jumpscare Lunge (0.85s pure terror!) -->
+        <div id="d3d-jumpscare-stage" class="d3d-jumpscare-stage hidden" aria-hidden="true">
+          <div id="d3d-strobe-flash" class="d3d-strobe-flash"></div>
+          <div class="jumpscare-rgb-wrap" id="jumpscare-rgb-wrap">
+            <img src="assets/executioner-jumpscare.png" alt="" class="js-layer js-red" />
+            <img src="assets/executioner-jumpscare.png" alt="" class="js-layer js-cyan" />
+            <img src="assets/executioner-jumpscare.png" alt="" class="js-layer js-main" />
+          </div>
+          <div class="jumpscare-blood-frame"></div>
+        </div>
+
+        <!-- Phase 2: Horror Death Screen (YOU DIED only!) -->
+        <div id="d3d-caught-overlay" class="d3d-result-overlay caught hidden">
+          <img id="jumpscare-img" src="assets/executioner-jumpscare.png" alt="Executioner" class="jumpscare-canvas" />
+          <h2 class="you-died-title">YOU DIED</h2>
+          <div class="menu-buttons">
+            <button id="btn-retry-dungeon" class="pixel-btn danger" type="button">↻ RETRY PUNISHMENT</button>
+            <button id="btn-dungeon-newgame" class="pixel-btn primary" type="button">⚔ RESTART GATE GAME</button>
+          </div>
+        </div>
+
+        <!-- Escaped Overlay -->
+        <div id="d3d-escaped-overlay" class="d3d-result-overlay escaped hidden">
+          <div class="campus-kicker victory-text">PUNISHMENT SURVIVED!</div>
+          <h2>YOU ESCAPED PUNISHMENT!</h2>
+          <div class="lord-quote-card">
+            <img src="assets/boss-meo-head.png" alt="Muhammet Emre Özkan" />
+            <div>
+              <strong>MUHAMMET EMRE ÖZKAN</strong>
+              <p>You actually survived PUNISHMENT?! Fine... I will give you ONE second chance at the gate!</p>
+            </div>
+          </div>
+          <div class="menu-buttons">
+            <button id="btn-dungeon-secondchance" class="pixel-btn primary" type="button">⚔ RETURN TO GATE (+50% SAFETY)</button>
+            <button id="btn-dungeon-win-restart" class="pixel-btn secondary" type="button">↻ NEW 3-DAY GAME</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <a href="#visitor-dossier" class="scroll-cue" id="scroll-cue">
+      <span>SCROLL DOWN • SWIPER 3D VISITOR DECK &amp; SIMPLE GUIDE</span>
+      <span class="scroll-arrow">▼</span>
+    </a>
+  </section>
+
+  <!-- ==================== 2. SWIPER 3D COVERFLOW VISITOR DECK ==================== -->
+  <section id="visitor-dossier" class="story-section ledger-section">
+    <div class="section-container">
+      <div class="section-head gsap-reveal">
+        <span class="campus-kicker">SWIPER 3D COVERFLOW // VISITOR DOSSIER</span>
+        <h2>THE 18 VISITORS OF IRONKEEP</h2>
+        <p class="section-sub">Swipe through all <strong>18 medieval travelers</strong> in 3D! Your decisions at the gate stamp each card live with <strong>APPROVED</strong>, <strong>DENIED</strong>, or <strong>CAPTURED</strong>.</p>
+      </div>
+
+      <div class="dossier-shell gsap-reveal">
+        <div class="ledger-toolbar dossier-toolbar">
+          <div class="chart-switcher" id="dossier-filter-bar">
+            <button class="chart-tab active" data-filter="all" type="button">ALL (18)</button>
+            <button class="chart-tab" data-filter="day1" type="button">DAY 1</button>
+            <button class="chart-tab" data-filter="day2" type="button">DAY 2</button>
+            <button class="chart-tab" data-filter="day3" type="button">DAY 3</button>
+          </div>
+          <button id="btn-demo-stamps" class="pixel-btn secondary mini-btn" type="button">🎲 PREVIEW STAMPS</button>
+        </div>
+
+        <div class="dossier-carousel-wrap">
+          <div id="dossier-swiper" class="swiper dossier-swiper">
+            <div id="dossier-swiper-wrapper" class="swiper-wrapper"></div>
+            <div id="dossier-pagination" class="swiper-pagination"></div>
+          </div>
+          <button id="dossier-prev" class="dossier-nav-btn prev" type="button" aria-label="Previous Visitor">◀</button>
+          <button id="dossier-next" class="dossier-nav-btn next" type="button" aria-label="Next Visitor">▶</button>
+        </div>
+
+        <div class="dossier-realm-row">
+          <div class="realm-preview-card horizontal-realm">
+            <img src="assets/bg-village.png" alt="Ashwood Village" />
+            <div class="preview-caption">
+              <strong>ASHWOOD VILLAGE</strong>
+              <span>Friendly village near the castle. Farmers, bakers, and bards travel from here.</span>
+            </div>
+          </div>
+          <div class="realm-preview-card horizontal-realm">
+            <img src="assets/bg-throne-hall.jpg" alt="Ironkeep Throne Hall" />
+            <div class="preview-caption">
+              <strong>IRONKEEP THRONE HALL</strong>
+              <span>Where Muhammet Emre Özkan issues daily rules — and sentences bad guards to PUNISHMENT.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. GSAP SCROLLTRIGGER SIMPLE GUIDE ==================== -->
+  <section id="royal-codex" class="story-section codex-section">
+    <div class="section-container">
+      <div class="section-head gsap-reveal">
+        <span class="campus-kicker">GSAP + SCROLLTRIGGER + LENIS // QUICK GUIDE</span>
+        <h2>4 SIMPLE THINGS TO CHECK</h2>
+        <p class="section-sub">Remember these four clues before you stamp a visitor’s pass.</p>
+      </div>
+
+      <div class="codex-grid">
+        <article class="codex-card gsap-codex-card">
+          <div class="codex-badge gold">👑 SEALS</div>
+          <h4>CHECK EVERY WAX SEAL</h4>
+          <p>Always press <strong>[L]</strong> to inspect the seal! If it says <strong>FAKE SEAL</strong>, send the visitor straight to the <strong>Dungeon [S]</strong>.</p>
+        </article>
+
+        <article class="codex-card gsap-codex-card">
+          <div class="codex-badge crimson">⚠ ILLEGAL ITEMS</div>
+          <h4>WATCH FOR BAD CARGO</h4>
+          <p>Anyone carrying <strong>Dragon Eggs</strong>, <strong>Poison</strong>, a <strong>Dark Book</strong>, or a <strong>Cursed Dagger</strong> must go to the <strong>Dungeon [S]</strong>.</p>
+        </article>
+
+        <article class="codex-card gsap-codex-card">
+          <div class="codex-badge sky">🎭 DISGUISES</div>
+          <h4>LOOK AT THEIR FACE</h4>
+          <p>Starting on Day 2, check if the visitor’s look matches their Job. A green Goblin claiming to be a Royal Knight goes to the <strong>Dungeon [S]</strong>!</p>
+        </article>
+
+        <article class="codex-card gsap-codex-card vip-card">
+          <div class="codex-vip-head">
+            <img src="assets/boss-meo-head.png" alt="Muhammet Emre Özkan" />
+            <div>
+              <div class="codex-badge crimson">THRONE HALL &amp; 3D PUNISHMENT</div>
+              <h4>MUHAMMET EMRE ÖZKAN</h4>
+            </div>
+          </div>
+          <p><strong>Muhammet Emre Özkan</strong> issues strict daily rules from the Throne Hall. If Castle Safety hits <strong>0%</strong>, you face <strong>PUNISHMENT</strong> — collect 3 keys in the dark 3D labyrinth and escape before he becomes enraged!</p>
+          <button id="btn-demo-dungeon-codex" class="pixel-btn danger mini-btn" type="button">💀 PLAY PUNISHMENT</button>
+        </article>
+      </div>
+
+      <div class="bottom-cta gsap-reveal">
+        <button id="btn-back-to-gate" class="pixel-btn primary" type="button">▲ BACK TO THE GAME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open-Licensed Libraries (GSAP + ScrollTrigger, Lenis, Swiper, Three.js) & Game Modules -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/portraits.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/dossier.js"></script>
+  <script src="js/horror-sprites.js"></script>
+  <script src="js/dungeon3d.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
